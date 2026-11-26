@@ -51,41 +51,6 @@ const TermDetail = (props: TermDetailComPros) => {
     process.env.REACT_APP_API_URL +
     `/v2/ontologies/${targetTerm?.ontologyId ?? ""}/entities/${encodeURIComponent(encodeURIComponent(targetTerm?.iri ?? ""))}?lang=${ontologyPageContext.ontoLang}`;
 
-  async function fetchTheTargetTerm() {
-    let ontologyId = ontologyPageContext.ontology.ontologyId;
-    let termApi = new TermApi(
-      ontologyId,
-      encodeURIComponent(props.iri),
-      props.extractKey,
-      ontologyPageContext.ontoLang,
-    );
-    let term = await termApi.fetchTerm();
-    setTargetTerm(term ?? undefined);
-  }
-
-  async function fetchNoteCount() {
-    try {
-      let ontologyId = ontologyPageContext.ontology.ontologyId;
-      let countOfNotes = 0;
-      if (process.env.REACT_APP_NOTE_FEATURE === "true") {
-        let notes = await getNoteList({
-          ontologyId: ontologyId,
-          type: "",
-          pageNumber: 0,
-          pageSize: 1,
-          targetTerm: targetTerm,
-          onlyOntologyOriginalNotes: false,
-        });
-        countOfNotes = notes
-          ? (notes.stats.total_number_of_records as number)
-          : 0;
-      }
-      setNotesCount(countOfNotes);
-    } catch {
-      setNotesCount(0);
-    }
-  }
-
   function setTabOnLoad() {
     let url = new URL(window.location.href);
     let requestedTab = url.searchParams.get("subtab");
@@ -113,15 +78,64 @@ const TermDetail = (props: TermDetailComPros) => {
 
   useEffect(() => {
     setTabOnLoad();
-    fetchTheTargetTerm();
-    fetchNoteCount();
   }, [props.iri, activeTab]);
 
   useEffect(() => {
-    setWaiting(true);
+    let cancelled = false;
+
+    async function fetchTheTargetTerm() {
+      let termApi = new TermApi(
+        ontologyPageContext.ontology.ontologyId,
+        encodeURIComponent(props.iri),
+        props.extractKey,
+        ontologyPageContext.ontoLang,
+      );
+      let term = await termApi.fetchTerm();
+      if (!cancelled) {
+        setTargetTerm(term ?? undefined);
+      }
+    }
+
     fetchTheTargetTerm();
-    setWaiting(false);
-  }, [ontologyPageContext.ontoLang]);
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    props.iri,
+    props.extractKey,
+    activeTab,
+    ontologyPageContext.ontology.ontologyId,
+    ontologyPageContext.ontoLang,
+  ]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setNotesCount(0);
+    if (
+      process.env.REACT_APP_NOTE_FEATURE !== "true" ||
+      !targetTerm ||
+      targetTerm.iri !== props.iri ||
+      targetTerm.ontologyId !== ontologyPageContext.ontology.ontologyId
+    ) {
+      return;
+    }
+
+    getNoteList({
+      ontologyId: ontologyPageContext.ontology.ontologyId,
+      pageNumber: 1,
+      pageSize: 1,
+      targetTerm: targetTerm,
+      onlyOntologyOriginalNotes: false,
+    }).then((notes) => {
+      if (!cancelled) {
+        setNotesCount(Number(notes?.stats.total_number_of_records ?? 0));
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetTerm, props.iri, ontologyPageContext.ontology.ontologyId, activeTab]);
 
   const renderTermDetailActions = () => (
     <div className="d-flex justify-content-end term-detail-action-bar">

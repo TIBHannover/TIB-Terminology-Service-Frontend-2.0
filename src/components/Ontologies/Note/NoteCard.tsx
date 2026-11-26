@@ -68,7 +68,7 @@ export const NoteCard = (props: NoteCardProps) => {
                   {buildNoteAboutPart(props.note)}
                 </small>
               </div>
-              <div className="col-sm-1 text-right">
+              <div className="col-sm-1 text-right note-list-comment-count">
                 <i className="fa fa-comment" aria-hidden="true">
                   <small>{props.note.comments_count}</small>
                 </i>

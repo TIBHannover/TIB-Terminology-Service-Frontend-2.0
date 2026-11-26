@@ -50,7 +50,11 @@ export const NoteListRender = (props: NoteListRenderProps) => {
           <AlertBox
             type="info"
             alertColumnClass="col-sm-12"
-            message="This Ontology does not have any note yet."
+            message={
+              typeof noteContext.selectedTermTypeInTree !== "undefined"
+                ? "This term does not have any note attached."
+                : "This Ontology does not have any note yet."
+            }
           />
         </span>,
       ];
@@ -62,10 +66,13 @@ export const NoteListRender = (props: NoteListRenderProps) => {
 
   useEffect(() => {
     createNotesList();
-  }, [props.notesList]);
+  }, [props.notesList, noteContext.selectedTermTypeInTree]);
 
   return (
-    <div className="tree-view-container list-container">
+    <div className={
+      "tree-view-container list-container" +
+      (typeof noteContext.selectedTermTypeInTree !== "undefined" ? " term-note-list" : "")
+    }>
       {props.noteSubmited && props.noteSubmitSeccuess && (
         <AlertBox
           type="success"
@@ -83,7 +90,7 @@ export const NoteListRender = (props: NoteListRenderProps) => {
       {!props.noteDetailPage && !props.componentIsLoading && (
         <div className="row pe-3 ps-3">
           <div className="col-sm-12">
-            <div className="row">
+            <div className="row note-list-controls">
               <div className="col-sm-3 stour-onto-note-type-filter">
                 {typeof noteContext.selectedTermTypeInTree === "undefined" && (
                   <DropDown
@@ -95,24 +102,26 @@ export const NoteListRender = (props: NoteListRenderProps) => {
                   />
                 )}
               </div>
-              <div className="col-sm-4 pt-2 stour-onto-note-import-from-parent">
-                <div className="form-group form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="note_list_sho_imported_notes_checkbox"
-                    checked={props.onlyOntologyOriginalNotes}
-                    onChange={props.handleOntologyOriginalNotesCheckbox}
-                  />
-                  <label
-                    className="form-check-label"
-                    htmlFor="note_list_sho_imported_notes_checkbox"
-                  >
-                    Without Imported Notes.
-                  </label>
-                </div>
+              <div className="col-sm-4 pt-2 stour-onto-note-import-from-parent note-list-import-filter">
+                {(props.notesList.length > 0 || props.onlyOntologyOriginalNotes) && (
+                  <div className="form-group form-check">
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      id="note_list_sho_imported_notes_checkbox"
+                      checked={props.onlyOntologyOriginalNotes}
+                      onChange={props.handleOntologyOriginalNotesCheckbox}
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor="note_list_sho_imported_notes_checkbox"
+                    >
+                      Without Imported Notes.
+                    </label>
+                  </div>
+                )}
               </div>
-              <div className="col-sm-3">
+              <div className="col-sm-3 note-list-pagination">
                 {props.noteExist && (
                   <Pagination
                     clickHandler={props.handlePagination}
@@ -121,7 +130,7 @@ export const NoteListRender = (props: NoteListRenderProps) => {
                   />
                 )}
               </div>
-              <div className="col-sm-2">
+              <div className="col-sm-2 note-list-add">
                 <NoteCreation key={"note-creation-btn"} />
               </div>
             </div>
