@@ -55,21 +55,19 @@ const IssueList = () => {
 
   async function createIssueList() {
     let ontology = ontologyPageContext.ontology;
-    let issueTrackerUrl = ontology.tracker ? ontology.tracker : null;
-    if (!issueTrackerUrl) {
-      setNoTrackerOnto(true);
-      return true;
-    }
-    let listOfIssues = [];
+    setWaiting(true);
+    setNoTrackerOnto(false);
     setTypeRadioBtn(selectedType);
     let issueStateValue = ISSUE_STATES_VALUES[selectedStateId];
-    listOfIssues = await getOntologyGithubIssueList(
-      issueTrackerUrl,
+    const issueList = await getOntologyGithubIssueList(
+      ontology.ontologyId,
       issueStateValue,
       selectedType,
       resultCountPerPage,
       pageNumber,
     );
+    setNoTrackerOnto(issueList?.hostedOnGithub === false);
+    const listOfIssues = issueList?.issues ?? [];
     if (listOfIssues.length === 0) {
       setNoMoreIssuesExist(true);
       setWaiting(false);
@@ -146,7 +144,6 @@ const IssueList = () => {
   }
 
   useEffect(() => {
-    createIssueList();
     let tourP = getTourProfile();
     if (!tourP.ontoGithubPage && process.env.REACT_APP_SITE_TOUR === "true") {
       if (document.getElementById("tour-trigger-btn")) {
@@ -162,7 +159,7 @@ const IssueList = () => {
       issueType: selectedType,
     });
     createIssueList();
-  }, [pageNumber, selectedStateId, selectedType]);
+  }, [pageNumber, selectedStateId, selectedType, ontologyPageContext.ontology.ontologyId]);
 
   if (process.env.REACT_APP_GITHUB_ISSUE_LIST_FEATURE !== "true") {
     return null;

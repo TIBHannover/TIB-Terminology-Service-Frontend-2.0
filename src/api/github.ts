@@ -1,34 +1,41 @@
 import { GitHubIssueJson } from "./types/GitHubApiTypes";
+import { GitHubIssueList } from "../concepts/github";
 import { TsPluginHeader } from "./types/headerTypes";
 import { getTsPluginHeaders } from "./header";
 
 export async function getOntologyGithubIssueList(
-  ontologyIssueTrackerUrl: string,
+  ontologyId: string,
   issueState: string,
   issueType: string,
   resultCountPerPage = 10,
   pageNumber = 1,
-): Promise<GitHubIssueJson[]> {
+): Promise<GitHubIssueList | null> {
   try {
     type ResultType = {
       _result: {
         issues: GitHubIssueJson[];
+        hosted_on_github: boolean;
       };
     };
-    let urlPath = ontologyIssueTrackerUrl.split("https://github.com/")[1];
     let endpoint =
       process.env.REACT_APP_MICRO_BACKEND_ENDPOINT + "/github/issuelist?";
-    endpoint += "path=" + encodeURIComponent(urlPath);
+    endpoint += "ontology_id=" + encodeURIComponent(ontologyId);
     endpoint += "&state=" + issueState;
     endpoint += "&type=" + issueType;
     endpoint += "&size=" + resultCountPerPage;
     endpoint += "&page=" + pageNumber;
     let header: TsPluginHeader = getTsPluginHeaders({ withAccessToken: false });
     let resp = await fetch(endpoint, { headers: header, credentials: "include" });
+    if (!resp.ok) {
+      return null;
+    }
     let result = (await resp.json()) as ResultType;
-    return result["_result"].issues;
+    return {
+      issues: result._result.issues,
+      hostedOnGithub: result._result.hosted_on_github,
+    };
   } catch (e) {
-    return [];
+    return null;
   }
 }
 

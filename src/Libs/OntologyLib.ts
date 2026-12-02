@@ -1,6 +1,8 @@
 import { resolveOrcidId } from "../api/general";
 import { createElement, ReactElement } from "react";
 
+type Creator = string | { "http://xmlns.com/foaf/0.1/name"?: string };
+
 class OntologyLib {
   static getCurrentOntologyIdFromUrlPath() {
     let currentUrlPath = window.location.pathname.split("ontologies/");
@@ -13,9 +15,12 @@ class OntologyLib {
     return ontologyIdInUrl;
   }
 
-  static async formatCreator(creators: string[]): Promise<ReactElement> {
+  static async formatCreator(creators: Creator | Creator[]): Promise<ReactElement> {
     let creatorsElements: ReactElement[] = [];
-    for (let cr of creators) {
+    for (let creator of Array.isArray(creators) ? creators : [creators]) {
+      let cr = typeof creator === "string"
+        ? creator
+        : creator?.["http://xmlns.com/foaf/0.1/name"];
       if (!cr) {
         continue;
       }
