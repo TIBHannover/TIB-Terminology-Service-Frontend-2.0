@@ -753,7 +753,13 @@
   body .btn-sm,
   body .extra-sm-btn,
   body .term-button,
+  body .term-button:hover,
+  body .term-button:focus,
+  body .term-button:active,
   body .ontology-button,
+  body .ontology-button:hover,
+  body .ontology-button:focus,
+  body .ontology-button:active,
   body .synonyms-button {
     font-size: var(--font-size-sm);
   }
@@ -825,7 +831,13 @@
   body .btn-sm,
   body .extra-sm-btn,
   body .term-button,
+  body .term-button:hover,
+  body .term-button:focus,
+  body .term-button:active,
   body .ontology-button,
+  body .ontology-button:hover,
+  body .ontology-button:focus,
+  body .ontology-button:active,
   body .synonyms-button,
   body .pagination-link,
   body .pagination-btn {
@@ -988,7 +1000,13 @@ body .tree-view-container .tree-node-li > i.fa-minus {
   body .btn-sm,
   body .extra-sm-btn,
   body .term-button,
+  body .term-button:hover,
+  body .term-button:focus,
+  body .term-button:active,
   body .ontology-button,
+  body .ontology-button:hover,
+  body .ontology-button:focus,
+  body .ontology-button:active,
   body .synonyms-button,
   body .pagination-link,
   body .pagination-btn {

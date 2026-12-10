@@ -42,6 +42,13 @@ class KeyboardNavigator {
   }
 
   run(event: KeyboardEvent) {
+    if (
+      event.target instanceof HTMLElement &&
+      (event.target.closest("input, textarea, select") ||
+        event.target.isContentEditable)
+    ) {
+      return true;
+    }
     let treeNodeManager = new TreeNodeController();
     let reactour = document.getElementsByClassName("reactour__helper");
     if (reactour.length !== 0 || this.jumpToSuggestionsAreOpen()) {
