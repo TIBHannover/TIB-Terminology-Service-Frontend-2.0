@@ -5,6 +5,8 @@ export type TreeTermNode = {
   iri: string;
   label?: string;
   text?: string;
+  ontologyId?: string;
+  originalOntology?: string;
   type?: string | string[];
   children?: boolean;
   childrenList?: TreeTermNode[];

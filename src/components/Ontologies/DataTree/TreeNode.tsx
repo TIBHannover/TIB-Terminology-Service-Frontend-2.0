@@ -1,6 +1,8 @@
 import React from "react";
 import type { ReactNode } from "react";
 import type { TreeTermNode } from "./types";
+import TermLib from "../../../Libs/TermLib";
+import { buildHtmlAnchor } from "../../../Libs/htmlFactory";
 
 type BuildNodeArgs = {
   nodeObject: TreeTermNode;
@@ -11,6 +13,21 @@ type BuildNodeArgs = {
 };
 
 class TreeNodeController {
+  static importedOntologyBadge(node: TreeTermNode) {
+    if (!node.originalOntology || node.originalOntology === node.ontologyId) {
+      return null;
+    }
+    const badge = TermLib.createOntologyTagWithTermURL(
+      node.originalOntology,
+      node.iri,
+      Array.isArray(node.type) ? node.type[0] : node.type,
+    )[0];
+    return React.cloneElement(badge, {
+      className: `${badge.props.className} tree-imported-badge ms-2 fw-normal`,
+      title: `Imported from ${node.originalOntology}`,
+    });
+  }
+
   classes: string;
   iconInTree: ReactNode | HTMLElement | string;
   textDivContainer: ReactNode | HTMLElement | string;
@@ -67,6 +84,7 @@ class TreeNodeController {
       "div",
       { className: "li-label-text stour-tree-node" },
       nodeLabel,
+      TreeNodeController.importedOntologyBadge(nodeObject),
     );
 
     if (nodeObject.hasHierarchicalParents && false) {
@@ -172,6 +190,13 @@ class TreeNodeController {
       count.textContent = `(${nodeObject.numDescendants})`;
       (this.textDiv as HTMLElement).appendChild(document.createTextNode(" "));
       (this.textDiv as HTMLElement).appendChild(count);
+    }
+    const badge = TreeNodeController.importedOntologyBadge(nodeObject);
+    if (badge) {
+      const link = buildHtmlAnchor(badge.props.href, badge.props.children);
+      link.className = badge.props.className;
+      link.title = badge.props.title;
+      (this.textDiv as HTMLElement).appendChild(link);
     }
     this.iconInTree = document.createElement("i");
     this.textDivContainer = document.createElement("div");

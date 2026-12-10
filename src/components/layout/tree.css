@@ -204,6 +204,12 @@
   display: inline-block;
 }
 
+.tree-text-container .ontology-button.tree-imported-badge {
+  font-size: calc(var(--font-size-xs) * 0.9);
+  line-height: 1.2;
+  padding: 1px 3px;
+}
+
 .tree-text-container {
   display: inline-block;
   vertical-align: top;

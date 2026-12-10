@@ -74,6 +74,7 @@ export default class SkosHelper {
         "div",
         { className: "li-label-text" },
         node.label,
+        TreeNodeController.importedOntologyBadge(node),
       );
       let containerSpan = React.createElement(
         "div",
@@ -156,6 +157,7 @@ export default class SkosHelper {
           "div",
           { className: "li-label-text" },
           node.text,
+          TreeNodeController.importedOntologyBadge(node),
         );
         let containerSpan = React.createElement(
           "div",

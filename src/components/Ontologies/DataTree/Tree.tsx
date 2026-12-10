@@ -443,6 +443,7 @@ const Tree = (props: TreeProps) => {
 
   function processClick(e: MouseEvent<HTMLDivElement>) {
     const target = e.target as HTMLElement;
+    if (target.closest("a")) return;
     if (props.isIndividual && !ontologyPageContext.isSkos) {
       return;
     }
