@@ -1,4 +1,7 @@
-export function createStatsBox(statsResult: Record<string, number>) {
+export function createStatsBox(statsResult: Record<string, number>, progress = 1) {
+  const formatCount = (value?: number) => value === undefined
+    ? ""
+    : Math.floor(value * progress).toLocaleString("en-US");
   let box = [
     <div className="col-sm-12 stats-box">
       <h3 className="font-weight-bold">Terminology Service Statistics</h3>
@@ -19,7 +22,7 @@ export function createStatsBox(statsResult: Record<string, number>) {
               </g>
             </svg>
             <h4 className="font-weight-bold h2 mb-1">
-              {statsResult.numberOfOntologies}
+              {formatCount(statsResult.numberOfOntologies)}
             </h4>
             <p className="stats-box-text">Ontologies</p>
           </div>
@@ -40,7 +43,7 @@ export function createStatsBox(statsResult: Record<string, number>) {
               </g>
             </svg>
             <h4 className="font-weight-bold h2 mb-1">
-              {statsResult.numberOfClasses}
+              {formatCount(statsResult.numberOfClasses)}
             </h4>
             <p className="stats-box-text">Terms</p>
           </div>
@@ -61,7 +64,7 @@ export function createStatsBox(statsResult: Record<string, number>) {
               </g>
             </svg>
             <h4 className="font-weight-bold h2 mb-1">
-              {statsResult.numberOfProperties}
+              {formatCount(statsResult.numberOfProperties)}
             </h4>
             <p className="stats-box-text">Properties</p>
           </div>
@@ -82,7 +85,7 @@ export function createStatsBox(statsResult: Record<string, number>) {
               </g>
             </svg>
             <h4 className="font-weight-bold h2 mb-1">
-              {statsResult.numberOfIndividuals}
+              {formatCount(statsResult.numberOfIndividuals)}
             </h4>
             <p className="stats-box-text">Individuals</p>
           </div>

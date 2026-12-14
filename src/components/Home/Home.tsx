@@ -6,6 +6,8 @@ import RenderHomePage from "./HomePageContent";
 
 const Home = () => {
   const [statsResult, setStatsResult] = useState<Record<string, number>>({});
+  const [statsVisible, setStatsVisible] = useState(false);
+  const [statsProgress, setStatsProgress] = useState(0);
   const statsRef = useRef<HTMLDivElement>(null);
 
   async function fetchStats() {
@@ -39,6 +41,7 @@ const Home = () => {
         let entry = entries[0];
         if (entry.isIntersecting) {
           statsElement.classList.add("home-reveal-item-visible");
+          setStatsVisible(true);
           observer.unobserve(statsElement);
         }
       },
@@ -50,6 +53,28 @@ const Home = () => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!statsVisible || Object.keys(statsResult).length === 0) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStatsProgress(1);
+      return;
+    }
+
+    const start = performance.now();
+    let frameId: number;
+    function animate(now: number) {
+      const progress = Math.min((now - start) / 1200, 1);
+      setStatsProgress(1 - Math.pow(1 - progress, 3));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(animate);
+      }
+    }
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, [statsVisible, statsResult]);
+
   return (
     <>
       <div className="row">
@@ -59,7 +84,7 @@ const Home = () => {
             className="row justify-content-center home-page-stats-container home-reveal-item"
             ref={statsRef}
           >
-            {createStatsBox(statsResult)}
+            {createStatsBox(statsResult, statsProgress)}
           </div>
         </div>
       </div>
