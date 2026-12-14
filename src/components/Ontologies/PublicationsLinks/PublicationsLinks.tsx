@@ -103,9 +103,9 @@ const PublicationsLinks = () => {
             <>
                 {publicationsLinks.map((pub: Publication) => {
                     return (
-                        <div className="row publication-card">
+                        <div className="row publication-card" key={pub.id}>
                             <div className="col-sm-11">
-                                <p className="fs-6">{pub.citation}</p>
+                                <p className="fs-6 publication-citation">{pub.citation}</p>
                                 <a href={"https://doi.org/" + pub.doi} target="_blank"
                                    rel="noopener noreferrer nofollow">
                                     {pub.doi}

@@ -2,6 +2,30 @@ import {Publication} from "./types/publicationsLinks";
 import {TsPluginHeader} from "./types/headerTypes";
 import {getTsPluginHeaders} from "./header";
 
+async function formatPublicationCitation(publication: Publication): Promise<Publication> {
+    const doi = publication.doi?.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i, "");
+    if (!doi) return publication;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+        const response = await fetch(
+            "https://citation.doi.org/format?doi=" + encodeURIComponent(doi) +
+            "&style=chicago-notes-bibliography&lang=en-US",
+            {signal: controller.signal},
+        );
+        if (response.ok) {
+            const citation = (await response.text()).trim();
+            if (citation) return {...publication, doi, citation};
+        }
+    } catch {
+        // Keep the saved citation when DOI formatting is unavailable.
+    } finally {
+        clearTimeout(timeout);
+    }
+    return {...publication, doi};
+}
+
 export async function createPublicationLink(ontology_id: string, doi: string): Promise<Publication> {
     try {
         type apiResp = {
@@ -20,7 +44,7 @@ export async function createPublicationLink(ontology_id: string, doi: string): P
         }
         let data = (await resp.json()) as apiResp;
         if (data["_result"]["created"]) {
-            return data["_result"]["created"];
+            return formatPublicationCitation(data["_result"]["created"]);
         }
         return {};
     } catch (e) {
@@ -45,7 +69,7 @@ export async function getPublicationsLinks(ontology_id: string): Promise<Publica
         }
         let data = (await resp.json()) as apiResp;
         if (data["_result"]["publications"]) {
-            return data["_result"]["publications"];
+            return Promise.all(data["_result"]["publications"].map(formatPublicationCitation));
         }
         return [];
     } catch {
