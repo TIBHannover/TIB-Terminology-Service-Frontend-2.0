@@ -16,11 +16,12 @@ export default class TreeHelper {
     let subNodes: ReactNode[] = [];
     let treeNode = new TreeNodeController();
     for (let i = 0; i < nodeList.length; i++) {
+      const nodeId = `${parentId}__child_${i}`;
       let childNodeChildren: ReactNode[] = [];
       if (nodeList[i].iri !== targetIri) {
         let subUl = TreeHelper.autoExpandTargetNode(
           nodeList[i].childrenList ?? [],
-          nodeList[i].id,
+          nodeId,
           targetIri,
           targetHasChildren,
         );
@@ -56,6 +57,7 @@ export default class TreeHelper {
       treeNode.children = childNodeChildren;
       let childNode = treeNode.buildNodeWithReact({
         nodeObject: nodeList[i],
+        nodeId,
         nodeIsClicked: isClicked,
         isExpanded: isExpanded,
       });

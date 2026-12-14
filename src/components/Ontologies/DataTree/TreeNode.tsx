@@ -6,6 +6,7 @@ import { buildHtmlAnchor } from "../../../Libs/htmlFactory";
 
 type BuildNodeArgs = {
   nodeObject: TreeTermNode;
+  nodeId?: string;
   nodeIsClicked?: boolean;
   isExpanded?: boolean;
   isSkos?: boolean;
@@ -50,6 +51,7 @@ class TreeNodeController {
 
   buildNodeWithReact({
     nodeObject,
+    nodeId = nodeObject.id,
     nodeIsClicked = false,
     isExpanded = false,
     isSkos = false,
@@ -153,7 +155,7 @@ class TreeNodeController {
         "data-iri": this.nodeIri,
         "data-id": nodeObject.id,
         className: this.classes,
-        id: nodeObject.id,
+        id: nodeId,
       },
       this.iconInTree,
       this.textDivContainer,
