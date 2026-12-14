@@ -12,7 +12,6 @@ import { removeTermFromSet } from "../../api/term_set";
 import { AppContext } from "../../context/AppContext";
 import { NotFoundErrorPage } from "../common/ErrorPages/ErrorPages";
 import { TermsetPageComProps } from "./types";
-import { OntologyTermDataV2 } from "../../api/types/ontologyTypes";
 import { TsClass, TsTerm } from "../../concepts";
 import TermLib from "../../Libs/TermLib";
 import CommonUrlFactory from "../../UrlFactory/CommonUrlFactory";
@@ -29,6 +28,35 @@ const PAGE_SIZES_FOR_DROPDOWN = [
   { label: "50", value: 50 },
 ];
 const DEFAUTL_ROWS_COUNT = 10;
+
+const TermRemovalAction = ({ onConfirm }: { onConfirm: () => Promise<boolean> }) => {
+  const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  if (!confirming) {
+    return (
+      <button type="button" className="termset-remove-term-btn" aria-label="Remove term from termset" title="Remove from this termset" onClick={() => setConfirming(true)}>
+        <i className="bi bi-file-earmark-excel-fill bg-red" aria-hidden="true"></i>
+      </button>
+    );
+  }
+
+  return (
+    <div className="d-flex flex-column align-items-center gap-1">
+      <button type="button" className="btn btn-danger btn-sm" disabled={removing} onClick={async () => {
+        setRemoving(true);
+        setFailed(!(await onConfirm()));
+        setRemoving(false);
+      }}>Confirm</button>
+      <button type="button" className="btn btn-secondary btn-sm" disabled={removing} onClick={() => {
+        setConfirming(false);
+        setFailed(false);
+      }}>Cancel</button>
+      {failed && <span className="small text-danger" role="alert">Removal failed. Try again.</span>}
+    </div>
+  );
+};
 
 const TermSetPage = (props: TermsetPageComProps) => {
   const termsetId = props.match.params.termsetId;
@@ -90,15 +118,7 @@ const TermSetPage = (props: TermsetPageComProps) => {
     let dataForTable = [];
     listOfterms = listOfterms.slice(page * size, page * size + size);
     for (let term of listOfterms) {
-      let DeleteBtn = (
-        <i
-          className="bi bi-file-earmark-excel-fill bg-red"
-          title="remove from this termset"
-          data-tsetid={data.id}
-          data-termid={term.iri}
-          onClick={removeTerm}
-        />
-      );
+      let DeleteBtn = <TermRemovalAction key={term.id} onConfirm={() => removeTerm(term.iri)} />;
       if (
         !appContext.userTermsets.find((tset) => tset.id === data.id) ||
         !appContext.user
@@ -246,42 +266,25 @@ const TermSetPage = (props: TermsetPageComProps) => {
     link.click();
   }
 
-  function removeTerm(e: React.MouseEvent<HTMLElement>) {
+  async function removeTerm(termId: string): Promise<boolean> {
     try {
       if (!data) {
-        return;
+        return false;
       }
-      let termsetId = e.currentTarget.dataset.tsetid;
-      let termId = e.currentTarget.dataset.termid;
-      if (!termsetId || !termId) {
-        return;
+      const removed = await removeTermFromSet(data.id, termId);
+      if (removed) {
+        setDataLoaded(false);
+        data.terms = data.terms.filter((term) => term.iri !== termId);
+        appContext.setUserTermsets(appContext.userTermsets.map((termset) => {
+          if (termset.id === data.id) termset.terms = data.terms;
+          return termset;
+        }));
+        createTermListForTable(data.terms);
+        setTotalTermsCount(data.terms.length);
       }
-      removeTermFromSet(termsetId, termId).then((removed) => {
-        if (removed) {
-          setDataLoaded(false);
-          let i = data.terms.findIndex((term: TsTerm) => term.iri === termId);
-          let usertermsets = [...appContext.userTermsets];
-          let termsetInContextIndex = usertermsets.findIndex(
-            (tset) => tset.id === termsetId,
-          );
-          if (termsetInContextIndex > 0) {
-            let tindexInSet = usertermsets[
-              termsetInContextIndex
-            ].terms.findIndex(
-              (term: OntologyTermDataV2) => term.iri === termId,
-            );
-            if (tindexInSet) {
-              usertermsets[termsetInContextIndex].terms.splice(tindexInSet, 1);
-              appContext.setUserTermsets(usertermsets);
-            }
-          }
-          data.terms.splice(i, 1);
-          createTermListForTable(data.terms);
-          setTotalTermsCount(data.terms.length);
-        }
-      });
+      return removed;
     } catch {
-      return;
+      return false;
     }
   }
 

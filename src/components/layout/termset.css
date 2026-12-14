@@ -80,6 +80,20 @@ body .search-input-termset::placeholder {
   max-height: none;
 }
 
+.termset-detail-table-panel .table-header-cell-small,
+.termset-detail-table-panel .table-body-cell-small {
+  width: 80px;
+}
+
+body .termset-remove-term-btn,
+body .termset-remove-term-btn:hover,
+body .termset-remove-term-btn:focus,
+body .termset-remove-term-btn:active {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
 .termset-table-action-item {
   align-items: center;
   display: flex;
