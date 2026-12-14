@@ -19,7 +19,7 @@ type InputProp = {
   terms: Map<string, Term>[]; // !Attention!: id of this map has to be the id field in the Column
   tableIsLoading: boolean; // get the loading status from the parent component who provides the data
   setTableIsLoading: (isLoading: boolean) => void; // set the table is loading when an event is triggered inside the table
-  controlsBeforeColumnVisibility?: ReactNode;
+  controlsAfterColumnVisibility?: ReactNode;
   controlsAfterColumnTags?: ReactNode;
   isInRotatedContainer?: boolean;
 };
@@ -47,16 +47,18 @@ const TermTable = (props: InputProp) => {
                     : "table-header-cell-small"
                 }
               >
-                {col.text}
-                {col.id !== "action" && (
-                  <div
-                    onClick={showHideTableColumn}
-                    data-value={col.id}
-                    className="eye-icon"
-                  >
-                    <i className="fa fa-eye-slash hidden-fa stour-class-list-hide-column-icon"></i>
-                  </div>
-                )}
+                <span className="d-inline-flex align-items-center text-nowrap">
+                  {col.text}
+                  {col.id !== "action" && (
+                    <span
+                      onClick={showHideTableColumn}
+                      data-value={col.id}
+                      className="eye-icon"
+                    >
+                      <i className="fa fa-eye-slash hidden-fa stour-class-list-hide-column-icon"></i>
+                    </span>
+                  )}
+                </span>
               </th>
             );
           })}
@@ -152,22 +154,22 @@ const TermTable = (props: InputProp) => {
   }
 
   function createTableControls() {
-    if (!props.controlsBeforeColumnVisibility && !props.controlsAfterColumnTags) {
+    if (!props.controlsAfterColumnVisibility && !props.controlsAfterColumnTags) {
       return createColumnVisibilityDropdown();
     }
     return [
       <div className="row term-table-toolbar align-items-center g-2">
-        {props.controlsBeforeColumnVisibility}
         <div className="col-sm-3">
           {createColumnVisibilityDropdown()}
         </div>
+        {props.controlsAfterColumnVisibility}
         {props.controlsAfterColumnTags}
       </div>,
     ];
   }
 
   function showHideTableColumn(
-    e: React.MouseEvent<HTMLDivElement> | React.ChangeEvent<HTMLInputElement>,
+    e: React.MouseEvent<HTMLElement> | React.ChangeEvent<HTMLInputElement>,
   ) {
     try {
       props.setTableIsLoading(true);

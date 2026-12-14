@@ -18,6 +18,8 @@ import TermLib from "../../Libs/TermLib";
 import CommonUrlFactory from "../../UrlFactory/CommonUrlFactory";
 import * as SiteUrlParamNames from "../../UrlFactory/UrlParamNames";
 import AlertBox from "../common/Alerts/Alerts";
+import { DeleteModal } from "../common/DeleteModal/DeleteModal";
+import { getTsPluginHeaders } from "../../api/header";
 
 const PAGE_SIZES_FOR_DROPDOWN = [
   { label: "10", value: 10 },
@@ -35,8 +37,11 @@ const TermSetPage = (props: TermsetPageComProps) => {
   const from = urlFactory.getParam({ name: SiteUrlParamNames.From });
 
   const appContext = useContext(AppContext);
-  const termsetCreated = (props.location.state as { termsetCreated?: boolean })?.termsetCreated;
-  const [showCreationSuccess, setShowCreationSuccess] = useState(!!termsetCreated);
+  const termsetAction = props.location.state as { termsetCreated?: boolean; termsetUpdated?: boolean };
+  const [successMessage, setSuccessMessage] = useState(
+    termsetAction?.termsetCreated ? "Termset created successfully!" :
+    termsetAction?.termsetUpdated ? "Termset updated successfully!" : "",
+  );
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const [rowDataForTable, setRowDataForTable] = useState<Map<string, any>[]>(
@@ -66,16 +71,16 @@ const TermSetPage = (props: TermsetPageComProps) => {
   });
 
   useEffect(() => {
-    if (termsetCreated) {
+    if (termsetAction?.termsetCreated || termsetAction?.termsetUpdated) {
       props.history.replace({ ...props.location, state: undefined });
     }
-  }, [termsetCreated, props.history, props.location]);
+  }, [termsetAction, props.history, props.location]);
 
   useEffect(() => {
-    if (!showCreationSuccess || !data) return;
-    const timeout = window.setTimeout(() => setShowCreationSuccess(false), 5000);
+    if (!successMessage || !data) return;
+    const timeout = window.setTimeout(() => setSuccessMessage(""), 5000);
     return () => window.clearTimeout(timeout);
-  }, [showCreationSuccess, data]);
+  }, [successMessage, data]);
 
   function createTermListForTable(listOfterms: TsTerm[]) {
     if (!data) {
@@ -309,19 +314,15 @@ const TermSetPage = (props: TermsetPageComProps) => {
   function renderTermsetSearchControl() {
     return (
       <div className="col-sm-3 termset-table-action-item">
-        <label htmlFor="search-input-for-termset" className={"inline-label"}>
-          Search
-          <i
-            className="bi bi-question-circle-fill me-1 ms-1"
-            title="Search the table based on term label"
-          ></i>
+        <label htmlFor="search-input-for-termset" className="visually-hidden">
+          Filter terms by label keyword
         </label>
         <input
           className={"form-control search-input-termset"}
           type={"text"}
           id={"search-input-for-termset"}
           onChange={searchInputChangeHandler}
-          placeholder="type a label ..."
+          placeholder="Filter terms by label keyword..."
         />
       </div>
     );
@@ -388,10 +389,10 @@ const TermSetPage = (props: TermsetPageComProps) => {
   return (
     <div className="justify-content-center ontology-page-container">
       <div className="tree-view-container list-container">
-        {showCreationSuccess && (
+        {successMessage && (
           <AlertBox
             type="success"
-            message="Termset created successfully!"
+            message={successMessage}
             alertColumnClass="col-12"
             role="status"
           />
@@ -429,7 +430,7 @@ const TermSetPage = (props: TermsetPageComProps) => {
             <p className="mt-2">{data ? data.description : ""}</p>
           </div>
           <div className="col-sm-4">
-            <div className="d-flex flex-row gap-2  justify-content-end">
+            <div className="d-flex flex-row flex-wrap gap-2 justify-content-end termset-action-bar">
               <div>
                 <button
                   className="btn-secondary text-white borderless-btn"
@@ -448,18 +449,37 @@ const TermSetPage = (props: TermsetPageComProps) => {
                   CSV
                 </button>
               </div>
-              {appContext.user &&
-                appContext.userTermsets.find(
-                  (tset) => tset.id === data?.id,
-                ) && (
-                  // only owner can see this button
+              {appContext.user && data?.can_edit && (
+                <>
                   <div>
                     <AddTermModal
                       termset={data ?? undefined}
                       modalId={"add-term-modal"}
                     ></AddTermModal>
                   </div>
-                )}
+                  <div>
+                    <Link
+                      className="btn borderless-btn termset-card-action-btn"
+                      to={CommonUrlFactory.getTermsetEditUrl(data.id, from)}
+                      aria-label="Edit termset"
+                      title="Edit termset"
+                    >
+                      <i className="fa fa-edit fa-borderless edit-termset-icon" aria-hidden="true"></i>
+                    </Link>
+                  </div>
+                  <div>
+                    <DeleteModal
+                      modalId={data.id}
+                      callHeaders={getTsPluginHeaders({ withAccessToken: true })}
+                      deleteEndpoint={process.env.REACT_APP_MICRO_BACKEND_ENDPOINT + "/term_set/delete/" + data.id + "/"}
+                      afterDeleteRedirectUrl={(process.env.REACT_APP_PROJECT_SUB_PATH || "") + (from === "browse" ? "/termsets" : "/mytermsets")}
+                      method="DELETE"
+                      btnText={<><i className="fa fa-close fa-borderless" aria-hidden="true"></i><span className="visually-hidden">Delete termset</span></>}
+                      btnClass="extra-sm-btn ml-2"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -470,7 +490,7 @@ const TermSetPage = (props: TermsetPageComProps) => {
             columns={tableColumns}
             terms={rowDataForTable}
             tableIsLoading={isLoading}
-            controlsBeforeColumnVisibility={renderTermsetSearchControl()}
+            controlsAfterColumnVisibility={renderTermsetSearchControl()}
             controlsAfterColumnTags={renderTermsetActionBar()}
             setTableIsLoading={() => {}}
           />

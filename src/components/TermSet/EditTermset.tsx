@@ -7,7 +7,7 @@ import { AppContext } from "../../context/AppContext";
 import { updateTermset, getTermset, createTermset } from "../../api/term_set";
 import FormLib from "../../Libs/FormLib";
 import AlertBox from "../common/Alerts/Alerts";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NotFoundErrorPage } from "../common/ErrorPages/ErrorPages";
 import { Link } from "react-router-dom";
 import { TermsetEditComProps } from "./types";
@@ -44,6 +44,7 @@ const EditTermset = (props: TermsetEditComProps) => {
   const from = props.from ?? urlFactory.getParam({ name: SiteUrlParamNames.From });
 
   const appContext = useContext(AppContext);
+  const queryClient = useQueryClient();
 
   const [termsetNameNotValid, setTermsetNameNotValid] = useState(false);
   const [newTermsetVisibility, setNewTermsetVisibility] =
@@ -135,8 +136,10 @@ const EditTermset = (props: TermsetEditComProps) => {
         userTermsets.push(updatedTermset);
         userTermsets.sort((s1, s2) => s1.name.localeCompare(s2.name));
         appContext.setUserTermsets(userTermsets);
-        setSubmited(true);
-        setAddedSuccess(true);
+        queryClient.setQueryData(["termset", updatedTermset.id], updatedTermset);
+        props.history.push(CommonUrlFactory.getTermsetUrl(updatedTermset.id, from), {
+          termsetUpdated: true,
+        });
         return true;
       }
       setSubmited(true);

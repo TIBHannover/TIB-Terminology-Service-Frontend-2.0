@@ -67,6 +67,11 @@ class CommonUrlFactory {
       (from ? `?${SiteUrlParamNames.From}=${encodeURIComponent(from)}` : "");
   }
 
+  static getTermsetEditUrl(termsetId: string, from?: string): string {
+    return this.getTermsetUrl(termsetId) + "/edit" +
+      (from ? `?${SiteUrlParamNames.From}=${encodeURIComponent(from)}` : "");
+  }
+
   baseUrl: string;
   history: ReturnType<typeof createBrowserHistory>;
 

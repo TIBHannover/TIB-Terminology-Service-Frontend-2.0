@@ -3,11 +3,11 @@ import AlertBox from "../common/Alerts/Alerts";
 import Multiselect from "multiselect-react-dropdown";
 import { AppContext } from "../../context/AppContext";
 import { olsSearch } from "../../api/search";
-import { SearchApiInput } from "../../api/types/searchApiTypes";
 import { updateTermset } from "../../api/term_set";
 import TermApi from "../../api/term";
 import Modal from "react-bootstrap/Modal";
 import { AddTermModalComProps } from "./types";
+import { TsTerm } from "../../concepts";
 
 type MultiSelectOption = {
   text?: string;
@@ -34,11 +34,17 @@ export const AddTermModal = (props: AddTermModalComProps) => {
       return;
     }
     setSubmitLoading(true);
-    let selectedTermsV2 = [];
+    let selectedTermsV2: TsTerm[] = [];
     for (let term of selectedTerms) {
       let termApi = new TermApi(term["ontologyId"], term["iri"]);
-      await termApi.fetchTerm();
-      selectedTermsV2.push(termApi.term);
+      const selectedTerm = await termApi.fetchTerm();
+      if (!selectedTerm) {
+        setSubmited(true);
+        setAddedSuccess(false);
+        setSubmitLoading(false);
+        return;
+      }
+      selectedTermsV2.push(selectedTerm);
     }
     termset.terms = [...termset.terms, ...selectedTermsV2];
     updateTermset(termset).then((updatedTermset) => {
@@ -70,26 +76,17 @@ export const AddTermModal = (props: AddTermModalComProps) => {
       setTermListOptions([]);
       return true;
     }
-    let inputQuery: SearchApiInput = {
+    let inputQuery = {
       searchQuery: query,
-      selectedOntologies: [],
-      selectedTypes: [],
-      selectedCollections: [],
-      obsoletes: false,
-      exact: false,
-      includeImported: false,
-      isLeaf: false,
-      searchInValues: ["label"],
-      searchUnderIris: [],
-      searchUnderAllIris: [],
-      fromOntologyPage: false,
+      types: "class,property,individual",
+      ontologyIds: "",
     };
     if (appContext.userSettings.userCollectionEnabled) {
-      inputQuery["selectedOntologies"] =
-        appContext.userSettings.activeCollection.ontology_ids;
+      inputQuery["ontologyIds"] =
+        appContext.userSettings.activeCollection.ontology_ids.join(",");
     }
-    let searchRes = await olsSearch(inputQuery as any);
-    let terms = searchRes ? searchRes.elements : [];
+    let searchRes = await olsSearch(inputQuery, true);
+    let terms = searchRes ? searchRes : [];
     let options: MultiSelectOption[] = [];
     for (let term of terms as any[]) {
       let opt = { text: "", iri: "", ontologyId: "" };
@@ -121,7 +118,7 @@ export const AddTermModal = (props: AddTermModalComProps) => {
         <i className="bi bi-plus-square"></i>
         {" terms"}
       </button>
-      <Modal show={showModal} id={"addToTermsetModal-" + modalId}>
+      <Modal show={showModal} id={"addToTermsetModal-" + modalId} className="termset-add-terms-modal">
         <Modal.Header className="row">
           <div className="col-6">
             <h5
