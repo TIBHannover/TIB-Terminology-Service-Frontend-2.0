@@ -80,6 +80,10 @@ body a:hover {
   color: #0e6668;
 }
 
+body .show-more-btn {
+  cursor: pointer;
+}
+
 body button {
   background-color: #404040;
   font-size: var(--font-size-sm);

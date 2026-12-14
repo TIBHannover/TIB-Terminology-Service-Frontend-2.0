@@ -97,20 +97,20 @@ export const OntologyPageHeadSection = () => {
   }
 
   return (
-    <div className="row ontology-page-headbar">
+    <div className="row align-items-center ontology-page-headbar">
       <div className="col-sm pb-0">
-        <p className="fw-bold">{ontologyPageContext.ontology.title}</p>
+        <p className="fw-bold mb-0">{ontologyPageContext.ontology.title}</p>
       </div>
       <div className="col-sm-auto pb-0">
-        <div className="d-flex flex-wrap gap-2 justify-content-end">
+        <div className="d-flex flex-wrap align-items-center gap-2 justify-content-end">
           <OntologyFollowButton key={ontologyPageContext.ontology.ontologyId} ontology={ontologyPageContext.ontology} />
           <div>
             <form className="mt-auto bottom-0">
               <DropDown
                 options={langOptions}
                 dropDownId="onto-language"
+                containerClass="d-flex align-items-center"
                 tooltipText="Select the language of the ontology"
-                dropDownTitle={<i className="fa fa-language fs-5 border-0"></i>}
                 dropDownChangeHandler={(e) => {
                   ontologyPageContext.setOntoLang(e.target.value);
                 }}
@@ -118,19 +118,17 @@ export const OntologyPageHeadSection = () => {
               />
             </form>
           </div>
-          <div className="pt-1">
-            <button className="btn btn-sm" onClick={handleFullScreen}>
-              {!ontologyPageContext.fullScreenMode && (
-                <i className="fas fa-expand fs-6 mt-1" title="Full screen"></i>
-              )}
-              {ontologyPageContext.fullScreenMode && (
-                <i
-                  className="fas fa-compress fs-6 mt-1"
-                  title="Exit full screen"
-                ></i>
-              )}
-            </button>
-          </div>
+          <button className="btn btn-sm d-inline-flex align-items-center" onClick={handleFullScreen}>
+            {!ontologyPageContext.fullScreenMode && (
+              <i className="fas fa-expand fs-6" title="Full screen"></i>
+            )}
+            {ontologyPageContext.fullScreenMode && (
+              <i
+                className="fas fa-compress fs-6"
+                title="Exit full screen"
+              ></i>
+            )}
+          </button>
         </div>
       </div>
     </div>
