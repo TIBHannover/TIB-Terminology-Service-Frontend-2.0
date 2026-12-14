@@ -9,6 +9,7 @@ import { getTsPluginHeaders } from "../../../api/header";
 import OntologyApi from "../../../api/ontology";
 import SwitchButton from "../../common/SwitchButton/SwitchButton";
 import { CollectionDataResponse } from "../../../api/types/collectionTypes";
+import "../../layout/termset.css";
 
 type OntologySelectionOption = {
   text: string;
@@ -19,6 +20,7 @@ const UserCollection = () => {
   const appContext = useContext(AppContext);
 
   const [collections, setCollections] = useState<CollectionDataResponse[]>([]);
+  const [keyword, setKeyword] = useState("");
   const [ontologiesListForSelection, setOntologiesListForSelection] = useState<
     OntologySelectionOption[]
   >([]);
@@ -97,44 +99,55 @@ const UserCollection = () => {
     let deleteEndpoint =
       process.env.REACT_APP_MICRO_BACKEND_ENDPOINT + "/collection/delete/";
     for (let collection of collections) {
+      if (!(collection.title ?? "").toLowerCase().includes(keyword.toLowerCase())) {
+        continue;
+      }
       list.push(
-        <>
-          <SwitchButton
-            id={"collectionCheckbox" + collection["id"]}
-            dataId={collection["id"]}
-            label={collection["title"]}
-            smallText={(collection["ontology_ids"] ?? []).join(", ")}
-            className="user-collection-checkbox"
-            inLine={true}
-            onChange={handleCollectionCheckboxChange}
-            checked={collectionCheckboxIsChecked(collection["title"] ?? "")}
-          />
-          <AddCollection
-            editMode={true}
-            editBtnText={<i className="fa fa-edit"></i>}
-            collectionToEdit={collection}
-            btnClass="extra-sm-btn ms-2"
-            exstingCollectionList={collections}
-            ontologiesListForSelection={ontologiesListForSelection}
-          />
-          <DeleteModal
-            modalId={collection["id"] as string}
-            callHeaders={callHeader}
-            deleteEndpoint={deleteEndpoint + collection["id"] + "/"}
-            afterDeleteRedirectUrl={redirectAfterDeleteEndpoint}
-            key={"deleteCollection" + collection["id"]}
-            afterDeleteProcess={disableTheDeletedCollection}
-            objectToDelete={collection}
-            method="DELETE"
-            btnText={<i className="fa fa-close fa-borderless"></i>}
-            btnClass="extra-sm-btn ms-2"
-          />
-          <p>
-            {collection["description"] && (
-              <small>{collection["description"]}</small>
-            )}
-          </p>
-        </>,
+        <div className="row termset-card-fade" key={collection.id}>
+          <div className="col-sm-12 term-set-card">
+            <div className="row">
+              <div className="col-sm-6 fw-bold">
+                <SwitchButton
+                  id={"collectionCheckbox" + collection["id"]}
+                  dataId={collection["id"]}
+                  label={collection["title"]}
+                  title="Enable or disable this collection globally across the site."
+                  className="user-collection-checkbox"
+                  onChange={handleCollectionCheckboxChange}
+                  checked={collectionCheckboxIsChecked(collection["title"] ?? "")}
+                />
+              </div>
+              <div className="col-sm-6 text-end">
+                <AddCollection
+                  editMode={true}
+                  editBtnText={<i className="fa fa-edit fa-borderless edit-termset-icon" aria-hidden="true"></i>}
+                  collectionToEdit={collection}
+                  btnClass="borderless-btn termset-card-action-btn"
+                  exstingCollectionList={collections}
+                  ontologiesListForSelection={ontologiesListForSelection}
+                />
+                <DeleteModal
+                  modalId={collection["id"] as string}
+                  callHeaders={callHeader}
+                  deleteEndpoint={deleteEndpoint + collection["id"] + "/"}
+                  afterDeleteRedirectUrl={redirectAfterDeleteEndpoint}
+                  afterDeleteProcess={disableTheDeletedCollection}
+                  objectToDelete={collection}
+                  method="DELETE"
+                  btnText={<><i className="fa fa-close fa-borderless" aria-hidden="true"></i><span className="visually-hidden">Delete collection</span></>}
+                  btnClass="extra-sm-btn ms-2 collection-delete-btn"
+                />
+              </div>
+            </div>
+            <div className="row">
+              <div className="col-12 d-flex flex-column text-break">
+                {collection.created_at && <small>{collection.created_at.split("T")[0]}</small>}
+                {collection.description && <small>{collection.description}</small>}
+                <small>Ontologies: {(collection.ontology_ids ?? []).join(", ")}</small>
+              </div>
+            </div>
+          </div>
+        </div>,
       );
     }
     return list;
@@ -146,21 +159,29 @@ const UserCollection = () => {
   }, []);
 
   return (
-    <div className="row user-info-panel">
-      <div className="col-sm-10">
-        <h3>My Collections</h3>
-        <br />
-        <div className="row">
-          <div className="col-sm-12">{renderCollections()}</div>
+    <>
+      <p className="fs-2 fw-bold">My Collections</p>
+      <div className="row mb-4">
+        <div className="col-sm-10 ps-0">
+          <input
+            type="text"
+            className="form-control ms-0"
+            aria-label="Filter collection list"
+            placeholder="Filter collection list ..."
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+        </div>
+        <div className="col-sm-2 text-end">
+          <AddCollection
+            btnClass="create-termset-btn"
+            exstingCollectionList={collections}
+            ontologiesListForSelection={ontologiesListForSelection}
+          />
         </div>
       </div>
-      <div className="col-sm-2">
-        <AddCollection
-          exstingCollectionList={collections}
-          ontologiesListForSelection={ontologiesListForSelection}
-        />
-      </div>
-    </div>
+      {renderCollections()}
+    </>
   );
 };
 

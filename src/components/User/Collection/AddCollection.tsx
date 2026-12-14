@@ -148,10 +148,11 @@ const AddCollection = (props) => {
     <>
       <button
         type="button"
-        className={"btn btn-secondary " + btnClass}
+        className={"btn " + (editMode ? "" : "btn-secondary ") + (btnClass ?? "")}
+        aria-label={editMode ? "Edit collection" : "New collection"}
         onClick={() => setShowModal(true)}
       >
-        {!editMode ? "New Collection" : editBtnText}
+        {!editMode ? <><i className="bi bi-plus-square me-2"></i>Collection</> : editBtnText}
       </button>
 
       <Modal show={showModal} id={modalId}>

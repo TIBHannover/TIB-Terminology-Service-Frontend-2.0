@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 type SwitchButtonProps = {
   id?: string;
   label?: string;
+  title?: string;
   smallText?: string;
   className: string;
   onChange?: (event: any) => void | Promise<void>;
@@ -32,6 +33,7 @@ const SwitchButton = (props: SwitchButtonProps) => {
   return (
     <div
       className={"form-switch" + (inLine ? " d-inline" : "")}
+      title={props.title}
       key={"key_" + id}
     >
       <input

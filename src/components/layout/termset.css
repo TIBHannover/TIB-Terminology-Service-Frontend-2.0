@@ -24,6 +24,20 @@
   margin-top: 2px;
 }
 
+body .user-collection-checkbox + .form-check-label {
+  font-size: var(--font-size-base);
+}
+
+body .term-set-card .collection-delete-btn,
+body .term-set-card .collection-delete-btn:hover,
+body .term-set-card .collection-delete-btn:focus,
+body .term-set-card .collection-delete-btn:active {
+  border: none;
+  font-size: var(--font-size-xxs);
+  line-height: 1.35;
+  padding: 1px;
+}
+
 body .search-input-termset {
   width: 70%;
   height: 30px;
