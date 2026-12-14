@@ -17,6 +17,8 @@ import {
   classListTourSteps,
   githubPanelTourSteps,
   notesTourSteps,
+  changeManagementTourSteps,
+  publicationsTourSteps,
 } from "./ontologypage";
 import { makeOntologyListPageTourSteps } from "./ontologyListPage";
 
@@ -109,6 +111,10 @@ const SiteTour = () => {
       tourSteps = tourSteps.concat(notesTourSteps());
     } else if (cUrl.includes("/gitpanel")) {
       tourSteps = tourSteps.concat(githubPanelTourSteps());
+    } else if (cUrl.includes("/ondet")) {
+      return changeManagementTourSteps();
+    } else if (cUrl.includes("/publications")) {
+      return publicationsTourSteps();
     } else {
       // ontology overview tab
       tourSteps = ontologyOverViewTourSteps();
@@ -140,7 +146,7 @@ const SiteTour = () => {
         tourP.ontoNotesPage = true;
       } else if (cUrl.includes("/gitpanel")) {
         tourP.ontoGithubPage = true;
-      } else if (!cUrl.includes("/ondet")) {
+      } else if (!cUrl.includes("/ondet") && !cUrl.includes("/publications")) {
         // ontology overview tab
         tourP.ontoOverViewPage = true;
       }
@@ -185,7 +191,7 @@ const SiteTour = () => {
         tourP.ontoNotesPage = false;
       } else if (cUrl.includes("/gitpanel")) {
         tourP.ontoGithubPage = false;
-      } else if (!cUrl.includes("/ondet")) {
+      } else if (!cUrl.includes("/ondet") && !cUrl.includes("/publications")) {
         // ontology overview tab
         tourP.ontoOverViewPage = false;
       }

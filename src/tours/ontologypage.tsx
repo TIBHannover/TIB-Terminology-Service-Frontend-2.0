@@ -1,5 +1,17 @@
 const tourSelectorPrefix = ".stour-";
 
+export function changeManagementTourSteps() {
+  return [{
+    content: "Change Management shows how this ontology changes between versions. Select a version in the timeline to review semantic changes, and open Syntax diff to inspect changes to the ontology file. History and comparisons are available for supported ontology sources and processed versions.",
+  }];
+}
+
+export function publicationsTourSteps() {
+  return [{
+    content: "Use a DOI to link any kind of material to this ontology, including papers, software, datasets, presentations, and other resources. Log in and add the material's DOI to display its citation and a link to the material in this list.",
+  }];
+}
+
 export function ontologyPageTabTourSteps() {
   const steps = [
     {

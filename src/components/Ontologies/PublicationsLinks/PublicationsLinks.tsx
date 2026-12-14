@@ -180,7 +180,7 @@ const PublicationsLinks = () => {
                   <div className="row">
                     <div className="col-sm-9">
                         {loading && <div className="isLoading"></div>}
-                        {!loading && publicationsLinks.length === 0 && <p>No publications found</p>}
+                        {!loading && publicationsLinks.length === 0 && <p>No material is linked to this ontology yet. You can add one using its DOI.</p>}
                         {!loading && publicationsLinks.length > 0 && renderPublicationList()}
                     </div>
 
