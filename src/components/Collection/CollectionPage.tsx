@@ -273,7 +273,9 @@ const CollectionPage = (props: CmpProps) => {
     return (
       <div className="row p-4">
         <div className="col-sm-12 text-center">
-          <p>Loading ontologies ...</p>
+          <div className="spinner-border" role="status">
+            <span className="visually-hidden">Loading ontologies...</span>
+          </div>
         </div>
       </div>
     );
@@ -410,27 +412,25 @@ const CollectionPage = (props: CmpProps) => {
           {renderCollectionStats()}
         </div>
         <div className="col-8">
-          {ontologiesLoading ? (
-            renderOntologiesLoading()
-          ) : ontologiesFailed ? (
-            renderOntologiesError()
-          ) : ontologyList.length === 0 ? (
-            renderComingSoon()
-          ) : (
-            <>
-              {renderTabs()}
-              {activeTabId === ABOUT_TAB_ID && renderAboutSection()}
-              {/* {activeTabId === BIOREGISTRY_TAB_ID && ( */}
-              {/*   <BioregistryPage bioregistryCollection={bioregistryCollection} /> */}
-              {/* )} */}
-              {activeTabId === ONTOLOGIES_TAB_ID && (
-                <div className="row p-4 ontology-list-container">
-                  {renderOntologyList()}
-                </div>
-              )}
-              {activeTabId === API_TAB_ID && renderApiDoc()}
-            </>
+          {renderTabs()}
+          {activeTabId === ABOUT_TAB_ID && renderAboutSection()}
+          {/* {activeTabId === BIOREGISTRY_TAB_ID && ( */}
+          {/*   <BioregistryPage bioregistryCollection={bioregistryCollection} /> */}
+          {/* )} */}
+          {activeTabId === ONTOLOGIES_TAB_ID && (
+            ontologiesLoading ? (
+              renderOntologiesLoading()
+            ) : ontologiesFailed ? (
+              renderOntologiesError()
+            ) : ontologyList.length === 0 ? (
+              renderComingSoon()
+            ) : (
+              <div className="row p-4 ontology-list-container">
+                {renderOntologyList()}
+              </div>
+            )
           )}
+          {activeTabId === API_TAB_ID && renderApiDoc()}
         </div>
       </div>
     </div>

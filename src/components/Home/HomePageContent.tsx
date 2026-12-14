@@ -78,7 +78,7 @@ const RenderHomePage = () => {
       <br></br>
       <div className="row">
         <div>
-          <h2>Collections</h2>
+          <h2>Collections ({Object.keys(collectionsInfoJson).length})</h2>
         </div>
       </div>
       <br></br>

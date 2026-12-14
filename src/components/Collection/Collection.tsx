@@ -31,7 +31,9 @@ const CollectionOntologyList = ({
   if (isLoading) {
     return (
       <span className="collection-ontologies-loading">
-        Loading ontologies ...
+        <span className="spinner-border spinner-border-sm" role="status">
+          <span className="visually-hidden">Loading ontologies...</span>
+        </span>
       </span>
     );
   }
