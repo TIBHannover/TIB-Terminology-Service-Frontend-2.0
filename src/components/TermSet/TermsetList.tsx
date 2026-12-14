@@ -92,7 +92,7 @@ const TermSetList = (props: CmpProps) => {
           </button>
         </div>
       </div>
-      {createMode && <EditTermset mode={"create"} />}
+      {createMode && <EditTermset mode={"create"} from={from} />}
       {!createMode && isLoading && (
         <div className="justify-content-center ontology-page-container termset-loading-container">
           <div className="isLoading"></div>

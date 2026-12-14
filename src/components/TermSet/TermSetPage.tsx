@@ -17,6 +17,7 @@ import { TsClass, TsTerm } from "../../concepts";
 import TermLib from "../../Libs/TermLib";
 import CommonUrlFactory from "../../UrlFactory/CommonUrlFactory";
 import * as SiteUrlParamNames from "../../UrlFactory/UrlParamNames";
+import AlertBox from "../common/Alerts/Alerts";
 
 const PAGE_SIZES_FOR_DROPDOWN = [
   { label: "10", value: 10 },
@@ -34,6 +35,8 @@ const TermSetPage = (props: TermsetPageComProps) => {
   const from = urlFactory.getParam({ name: SiteUrlParamNames.From });
 
   const appContext = useContext(AppContext);
+  const termsetCreated = (props.location.state as { termsetCreated?: boolean })?.termsetCreated;
+  const [showCreationSuccess, setShowCreationSuccess] = useState(!!termsetCreated);
 
   const [dataLoaded, setDataLoaded] = useState(false);
   const [rowDataForTable, setRowDataForTable] = useState<Map<string, any>[]>(
@@ -61,6 +64,18 @@ const TermSetPage = (props: TermsetPageComProps) => {
     queryFn: () => getTermset(termsetId),
     retry: 1,
   });
+
+  useEffect(() => {
+    if (termsetCreated) {
+      props.history.replace({ ...props.location, state: undefined });
+    }
+  }, [termsetCreated, props.history, props.location]);
+
+  useEffect(() => {
+    if (!showCreationSuccess || !data) return;
+    const timeout = window.setTimeout(() => setShowCreationSuccess(false), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [showCreationSuccess, data]);
 
   function createTermListForTable(listOfterms: TsTerm[]) {
     if (!data) {
@@ -373,6 +388,14 @@ const TermSetPage = (props: TermsetPageComProps) => {
   return (
     <div className="justify-content-center ontology-page-container">
       <div className="tree-view-container list-container">
+        {showCreationSuccess && (
+          <AlertBox
+            type="success"
+            message="Termset created successfully!"
+            alertColumnClass="col-12"
+            role="status"
+          />
+        )}
         <div className="row">
           <div className="col-6">
             <Link

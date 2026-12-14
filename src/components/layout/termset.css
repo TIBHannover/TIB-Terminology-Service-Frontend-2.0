@@ -101,6 +101,12 @@ body .search-input-termset::placeholder {
   background: transparent;
 }
 
+body .termset-form-panel .multiselect-container .option:hover,
+body .termset-form-panel .multiselect-container .highlightOption {
+  background: black;
+  color: white;
+}
+
 .termset-card-action-btn,
 .termset-card-action-btn:hover,
 .termset-card-action-btn:focus,

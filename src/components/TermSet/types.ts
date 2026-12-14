@@ -17,4 +17,5 @@ export type TermsetEditComProps = RouteComponentProps<{
   termsetId?: string;
 }> & {
   mode?: "create" | "edit";
+  from?: string;
 };

@@ -41,7 +41,7 @@ const EditTermset = (props: TermsetEditComProps) => {
   const mode = props.mode ?? "edit";
 
   const urlFactory = new CommonUrlFactory();
-  const from = urlFactory.getParam({ name: SiteUrlParamNames.From });
+  const from = props.from ?? urlFactory.getParam({ name: SiteUrlParamNames.From });
 
   const appContext = useContext(AppContext);
 
@@ -170,8 +170,9 @@ const EditTermset = (props: TermsetEditComProps) => {
         userTermsets.push(newTermset);
         userTermsets.sort((s1, s2) => s1.name.localeCompare(s2.name));
         appContext.setUserTermsets(userTermsets);
-        setSubmited(true);
-        setAddedSuccess(true);
+        props.history.push(CommonUrlFactory.getTermsetUrl(newTermset.id, from), {
+          termsetCreated: true,
+        });
         return true;
       }
       setSubmited(true);

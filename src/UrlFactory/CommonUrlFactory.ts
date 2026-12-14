@@ -61,6 +61,12 @@ class CommonUrlFactory {
     return (process.env.REACT_APP_PROJECT_SUB_PATH || "") + "/admin-panel";
   }
 
+  static getTermsetUrl(termsetId: string, from?: string): string {
+    return (process.env.REACT_APP_PROJECT_SUB_PATH || "") +
+      "/termsets/" + encodeURIComponent(termsetId) +
+      (from ? `?${SiteUrlParamNames.From}=${encodeURIComponent(from)}` : "");
+  }
+
   baseUrl: string;
   history: ReturnType<typeof createBrowserHistory>;
 
