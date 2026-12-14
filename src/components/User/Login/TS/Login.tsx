@@ -61,7 +61,7 @@ const Login = (props) => {
             authProvider="github"
             className="btn btn-secondary github-login-btn login-btn"
           >
-            <i className="fa fa-github"></i> Sign in with GitHub
+            <i className="fa-brands fa-github"></i> Sign in with GitHub
           </a>
         </div>
         <br></br>
