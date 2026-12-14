@@ -70,10 +70,11 @@ const OntologyInfoTable = () => {
     for (let ontoId of ontologiesIds) {
       res.push(
         <a
+          key={ontoId}
           href={
             process.env.REACT_APP_PROJECT_SUB_PATH + "/ontologies/" + ontoId
           }
-          className="me-2"
+          className="btn btn-default ontology-button mb-1"
           target="_blank"
           rel="noopener noreferrer"
         >
