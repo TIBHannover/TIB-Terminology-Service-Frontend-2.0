@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from "react";
 import { AppContext } from "../../../context/AppContext";
 import SearchFacetBox from "../../common/Facet/SearchFacet";
-import { FacetCheckBox } from "../../common/Facet/SearchFacet";
+import { FacetCheckBox, filterFacetData } from "../../common/Facet/SearchFacet";
 import { SearchResultFacet } from "../../../api/types/searchApiTypes";
 import { TsOntology } from "../../../concepts";
 
@@ -104,19 +104,7 @@ const Facet = (props: FacetProps) => {
   }
 
   function handleOntoListFilter(e: React.ChangeEvent<HTMLInputElement>) {
-    let filterText = e.target.value;
-    if (!filterText) {
-      setFilteredOntologyFacetData(ontologyFacetData);
-      return;
-    }
-    let allOntologies = { ...ontologyFacetData };
-    let filteredOntoList: Record<string, number> = {};
-    for (let onto in allOntologies) {
-      if (onto.toLowerCase().includes(filterText.toLowerCase())) {
-        filteredOntoList[onto] = allOntologies[onto];
-      }
-    }
-    setFilteredOntologyFacetData(filteredOntoList);
+    setFilteredOntologyFacetData(filterFacetData(ontologyFacetData, e.target.value));
   }
 
   function createCollectionsCheckBoxes() {

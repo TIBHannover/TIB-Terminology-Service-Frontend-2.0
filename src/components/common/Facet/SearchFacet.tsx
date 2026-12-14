@@ -1,3 +1,11 @@
+export function filterFacetData(data: Record<string, number>, keyword: string) {
+  return Object.fromEntries(
+    Object.entries(data).filter(([name]) =>
+      name.toLowerCase().includes(keyword.toLowerCase()),
+    ),
+  );
+}
+
 type SearchFacetProps = {
   data: Record<string, number>; // string is the facet field name and number is the count
   selectedFacetFields: string[];

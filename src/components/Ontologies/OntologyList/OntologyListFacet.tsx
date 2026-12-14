@@ -1,6 +1,6 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from "../../../context/AppContext";
-import SearchFacetBox from "../../common/Facet/SearchFacet";
+import SearchFacetBox, { filterFacetData } from "../../common/Facet/SearchFacet";
 
 type OntologyListFacetProps = {
   enteredKeyword: string;
@@ -16,6 +16,8 @@ type OntologyListFacetProps = {
 
 export const OntologyListFacet = (props: OntologyListFacetProps) => {
   const appContext = useContext(AppContext);
+  const [collectionKeyword, setCollectionKeyword] = useState("");
+  const [subjectKeyword, setSubjectKeyword] = useState("");
 
   return (
     <div className="row">
@@ -72,8 +74,16 @@ export const OntologyListFacet = (props: OntologyListFacetProps) => {
                     </div>
                   </div>
                   <div>
+                    <input
+                      type="text"
+                      className="form-control form-control-sm mb-4"
+                      placeholder="Filter collections by keyword"
+                      aria-label="Filter collections by keyword"
+                      value={collectionKeyword}
+                      onChange={(e) => setCollectionKeyword(e.target.value)}
+                    />
                     <SearchFacetBox
-                      data={props.allCollections}
+                      data={filterFacetData(props.allCollections, collectionKeyword)}
                       selectedFacetFields={props.selectedCollections}
                       handleFacetFieldClick={props.handleFacetCollection}
                       className={"collection-checkbox"}
@@ -104,8 +114,16 @@ export const OntologyListFacet = (props: OntologyListFacetProps) => {
             <h4 className="h-headers ontology-list-facet-header text-center">
               Filter by Subject
             </h4>
+            <input
+              type="text"
+              className="form-control form-control-sm mb-4"
+              placeholder="Filter subjects by keyword"
+              aria-label="Filter subjects by keyword"
+              value={subjectKeyword}
+              onChange={(e) => setSubjectKeyword(e.target.value)}
+            />
             <SearchFacetBox
-              data={props.allSubjects}
+              data={filterFacetData(props.allSubjects, subjectKeyword)}
               selectedFacetFields={props.selectedSubjects}
               handleFacetFieldClick={props.handleFacetSubject}
               className={"subject-checkbox"}
