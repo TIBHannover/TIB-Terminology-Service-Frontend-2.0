@@ -726,6 +726,12 @@ body .user-profile-dropdown {
   font-size: var(--font-size-sm);
 }
 
+body .user-panel-item:active,
+body .user-panel-item.active {
+  background-color: transparent;
+  color: black;
+}
+
 body .login-btn {
   color: white;
   width: 300px;
