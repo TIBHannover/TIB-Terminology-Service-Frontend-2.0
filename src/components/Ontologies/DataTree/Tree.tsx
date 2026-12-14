@@ -655,7 +655,7 @@ const Tree = (props: TreeProps) => {
     <div className="col-sm-12" onClick={(e) => processClick(e)}>
       <div className="tree-action-area-container">
         <div className="row">
-          <div className="col-sm-12">
+          <div className="col-sm-12 stour-tree-jumpto-box">
             <JumpTo
               targetType={props.componentIdentity}
               label={"Jump to"}

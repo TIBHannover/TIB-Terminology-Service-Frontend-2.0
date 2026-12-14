@@ -100,7 +100,7 @@ export const RenderIndividualList = (props) => {
     <>
       <div className="tree-action-area-container">
         <div className="row">
-          <div className="col-sm-12">
+          <div className="col-sm-12 stour-tree-jumpto-box">
             <JumpTo
               targetType={props.componentIdentity}
               label={"Jump to"}

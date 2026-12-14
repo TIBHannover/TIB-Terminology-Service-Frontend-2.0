@@ -1,13 +1,15 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from "../../../context/AppContext";
 import Auth from "../../../Libs/AuthLib";
 import Login from "./TS/Login";
 import { Link } from "react-router-dom";
 import Dropdown from "react-bootstrap/Dropdown";
+import Modal from "react-bootstrap/Modal";
 import CommonUrlFactory from "../../../UrlFactory/CommonUrlFactory";
 
 const UserPanel = (props) => {
   const appContext = useContext(AppContext);
+  const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
 
   if (process.env.REACT_APP_AUTH_FEATURE !== "true") {
     return null;
@@ -85,14 +87,31 @@ const UserPanel = (props) => {
             )}
             <Dropdown.Item
               className="user-panel-item"
-              onClick={() => {
-                Auth.runLogout();
-              }}
+              onClick={() => setShowLogoutConfirmation(true)}
             >
               Logout
             </Dropdown.Item>
           </Dropdown.Menu>
         </Dropdown>
+      )}
+      {appContext.user && (
+        <Modal show={showLogoutConfirmation} onHide={() => setShowLogoutConfirmation(false)} aria-labelledby="logout-confirmation-title">
+          <Modal.Header closeButton>
+            <Modal.Title id="logout-confirmation-title">Confirm logout</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>Are you sure you want to log out?</Modal.Body>
+          <Modal.Footer>
+            <button type="button" className="btn btn-secondary" autoFocus onClick={() => setShowLogoutConfirmation(false)}>
+              Cancel
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => {
+              setShowLogoutConfirmation(false);
+              Auth.runLogout();
+            }}>
+              Logout
+            </button>
+          </Modal.Footer>
+        </Modal>
       )}
     </span>
   );
