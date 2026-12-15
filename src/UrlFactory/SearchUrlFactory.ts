@@ -78,6 +78,14 @@ class SearchUrlFactory {
     return searchUrl.pathname + searchUrl.search;
   }
 
+  private updateCurrentSearchParams(params: URLSearchParams) {
+    const url = new URL(window.location.href);
+    const search = params.toString();
+    if (search === url.searchParams.toString()) return;
+    url.search = search;
+    this.history.push(url.pathname + url.search + url.hash);
+  }
+
   updateAdvancedSearchUrl({
     searchInValues,
     searchUnderTerms,
@@ -110,7 +118,7 @@ class SearchUrlFactory {
     //     currentUrlParams.append('advontology', ontology['id']);
     // }
 
-    this.history.push(this.baseUrl + "?" + currentUrlParams.toString());
+    this.updateCurrentSearchParams(currentUrlParams);
   }
 
   resetAdvancedSearchUrlParams() {
@@ -118,7 +126,7 @@ class SearchUrlFactory {
     currentUrlParams.delete(SiteUrlParamNames.SearchIn);
     currentUrlParams.delete(SiteUrlParamNames.SearchUnder);
     currentUrlParams.delete(SiteUrlParamNames.SearchUnderAll);
-    this.history.push(this.baseUrl + "?" + currentUrlParams.toString());
+    this.updateCurrentSearchParams(currentUrlParams);
   }
 
   decodeSearchQuery() {
