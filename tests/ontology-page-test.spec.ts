@@ -63,6 +63,21 @@ function enabledTabConfigs() {
       ) {
         return false;
       }
+      if (
+        key === "Publications" &&
+        process.env.REACT_APP_PUBLICATION_LINKS !== "true"
+      ) {
+        return false;
+      }
+      if (
+        key === "LinkedDatasets" &&
+        process.env.REACT_APP_LINKED_DATASETS !== "true"
+      ) {
+        return false;
+      }
+      if (key === "IriChecker" && process.env.REACT_APP_IRI_CHECKER !== "true") {
+        return false;
+      }
       return true;
     },
   );

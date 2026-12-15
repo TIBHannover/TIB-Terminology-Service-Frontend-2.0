@@ -192,7 +192,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === "GET" && url.pathname === "/note/list") {
+  if (req.method === "GET" && url.pathname === "/note/list/") {
     const ontology = url.searchParams.get("ontology");
     const type = url.searchParams.get("artifact_type");
     const filteredNotes = notes.filter(
