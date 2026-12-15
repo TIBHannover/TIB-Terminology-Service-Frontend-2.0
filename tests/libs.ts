@@ -103,17 +103,20 @@ export async function mockNoteTermLookups(page: Page) {
 
 export async function gotoPath(page: Page, path = "") {
   await disableTourAndCookieBanner(page);
-  await page.goto(BASE_URL + process.env.REACT_APP_PROJECT_SUB_PATH + path);
+  await page.goto(BASE_URL + process.env.REACT_APP_PROJECT_SUB_PATH + path, {
+    waitUntil: "domcontentloaded",
+  });
 }
 
 export async function expectImageLoaded(image: Locator) {
+  const src = await image.getAttribute("src");
   await expect
     .poll(
       () =>
         image.evaluate(
           (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
         ),
-      { timeout: 15000 },
+      { timeout: 15000, message: `Image did not load: ${src}` },
     )
     .toBe(true);
 }

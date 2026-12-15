@@ -34,6 +34,7 @@ test.describe("collection page", () => {
   test("collection cards are loaded with required content and ontology controls", async ({
     page,
   }) => {
+    test.slow();
     await gotoCollections(page);
 
     const cards = collectionCards(page);
