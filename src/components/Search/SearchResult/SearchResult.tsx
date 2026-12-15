@@ -1,6 +1,7 @@
 import {
   useState,
   useEffect,
+  useRef,
   useContext,
   ReactNode,
   ReactElement,
@@ -72,6 +73,7 @@ const SearchResult = () => {
   const [totalResultsCount, setTotalResultsCount] = useState<number>(0);
   const [filterTags, setFilterTags] = useState<ReactElement[]>([]);
   const [loading, setLoading] = useState(true);
+  const searchRequestId = useRef(0);
   const [lang, setLang] = useState(language);
   const [searchQuery, setSearchQuery] = useState(
     searchUrlFactory.searchQuery ? searchUrlFactory.searchQuery : "",
@@ -111,6 +113,7 @@ const SearchResult = () => {
   const allCollectionIds = collectionIdsAndOntologies;
 
   async function search() {
+    const requestId = ++searchRequestId.current;
     let ontologies = [...selectedOntologies];
 
     if (
@@ -157,20 +160,15 @@ const SearchResult = () => {
       //
       // });
 
-      olsSearch(searchParams).then((result) => {
-        if (!result) {
-          return;
-        }
-        setSearchResult(result["elements"] as Array<TsTerm>);
-        setLoading(false);
-        result["facetFieldsToCounts"]["type"] =
-          result["facetFieldsToCounts"]["type"];
-        result["facetFieldsToCounts"]["ontologyId"] =
-          result["facetFieldsToCounts"]["ontologyId"];
-        setTotalResultsCount(result.totalElements);
-        setFacetFields(result.facetFieldsToCounts);
-      });
+      const result = await olsSearch(searchParams);
+      if (requestId !== searchRequestId.current) return;
+      if (!result) throw new Error("Search request failed");
+      setSearchResult(result.elements);
+      setLoading(false);
+      setTotalResultsCount(result.totalElements);
+      setFacetFields(result.facetFieldsToCounts);
     } catch (e) {
+      if (requestId !== searchRequestId.current) return;
       setSearchResult([]);
       setTotalResultsCount(0);
       setFacetFields({});
@@ -499,14 +497,13 @@ const SearchResult = () => {
   }
 
   useEffect(() => {
-    search();
-  }, []);
-
-  useEffect(() => {
     setLoading(true);
     setSearchResult([]);
     search();
     createFilterTags();
+    return () => {
+      searchRequestId.current++;
+    };
   }, [
     pageNumber,
     pageSize,
