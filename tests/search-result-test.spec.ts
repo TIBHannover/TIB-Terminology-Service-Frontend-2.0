@@ -8,7 +8,9 @@ const OBI_TERM_ID = /OBI[:_]0000070/;
 async function gotoSearch(page: Page, params = `q=${SEARCH_QUERY}`) {
   await gotoPath(page, `/search?${params}`);
   await expect(resultHeading(page)).toBeVisible();
-  await expect(page).toHaveURL(/includeimported=true/);
+  await expect(
+    page.getByRole("checkbox", { name: "Include imported terms" }),
+  ).toBeChecked();
   await expect(page.locator(".is-loading-term-list")).toBeHidden();
 }
 
