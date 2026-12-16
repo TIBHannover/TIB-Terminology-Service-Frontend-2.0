@@ -2,6 +2,7 @@ stages:
   - test
   - build
   - release
+  - deploy
 
 workflow:
   rules:
@@ -73,3 +74,34 @@ release:
     - when: never
   script:
     - bun run release
+    - git fetch origin --tags --prune --prune-tags
+    - echo "FRONTEND_VERSION=$(git tag --merged HEAD --list '[0-9]*' --sort=-version:refname | head -n 1)" >> release.env
+  artifacts:
+    reports:
+      dotenv: release.env
+
+deploy to tib production:
+  stage: deploy
+  needs:
+    - job: release
+      artifacts: true
+  trigger:
+    project: terminology/tib-terminology-service-config-2.0
+    branch: main
+    strategy: depend
+  rules:
+    - if: '$RELEASE_ENABLED == "true"'
+    - when: never
+
+deploy to nfdi4chem production:
+  stage: deploy
+  needs:
+    - job: release
+      artifacts: true
+  trigger:
+    project: terminology/nfdi4chem-terminology-service-frontend-2.0
+    branch: master
+    strategy: depend
+  rules:
+    - if: '$RELEASE_ENABLED == "true"'
+    - when: never
