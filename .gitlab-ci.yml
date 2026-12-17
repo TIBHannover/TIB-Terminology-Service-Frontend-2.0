@@ -85,6 +85,8 @@ deploy to tib production:
   needs:
     - job: release
       artifacts: true
+  variables:
+    TRIGGER_TOKEN: $TIB_DEPLOY_TRIGGER_TOKEN
   trigger:
     project: terminology/tib-terminology-service-config-2.0
     branch: main
@@ -98,6 +100,8 @@ deploy to nfdi4chem production:
   needs:
     - job: release
       artifacts: true
+  variables:
+    TRIGGER_TOKEN: $NFDI4CHEM_DEPLOY_TRIGGER_TOKEN
   trigger:
     project: terminology/nfdi4chem-terminology-service-frontend-2.0
     branch: master
